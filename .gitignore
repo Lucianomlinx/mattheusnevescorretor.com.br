@@ -1,0 +1,29 @@
+# dependências
+/node_modules
+
+# build
+/.next/
+/out/
+/build
+*.tsbuildinfo
+next-env.d.ts
+
+# ambiente (segredos)
+.env
+.env*.local
+.env.*
+!.env.example
+
+# deploy / ferramentas
+.vercel
+.wrangler
+.open-next
+.claude/settings.local.json
+
+# sistema / logs
+.DS_Store
+Thumbs.db
+npm-debug.log*
+
+# capturas de tela de testes na raiz
+/*.png
