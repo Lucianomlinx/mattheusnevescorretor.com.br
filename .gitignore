@@ -27,3 +27,6 @@ npm-debug.log*
 
 # capturas de tela de testes na raiz
 /*.png
+
+.open-next
+.wrangler
