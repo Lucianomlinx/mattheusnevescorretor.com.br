@@ -2,7 +2,6 @@ import Link from "next/link";
 import { btn } from "@/components/ui";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 
 export default function NotFound() {
   return (
@@ -27,7 +26,6 @@ export default function NotFound() {
         </section>
       </main>
       <Footer />
-      <WhatsAppFloat />
     </>
   );
 }

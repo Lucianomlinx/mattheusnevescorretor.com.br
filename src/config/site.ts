@@ -6,7 +6,6 @@
  * ambiente (.env), sem alterar o código:
  *
  *   NEXT_PUBLIC_BROKER_NAME   Nome completo do corretor
- *   NEXT_PUBLIC_BROKER_CRECI  Ex.: "CRECI-PE 12345-F"  ← AINDA NÃO INFORMADO
  *   NEXT_PUBLIC_WHATSAPP      Somente números com DDI, ex.: 5581999999999
  *   NEXT_PUBLIC_INSTAGRAM     Usuário sem @
  *   NEXT_PUBLIC_EMAIL         E-mail profissional        ← AINDA NÃO INFORMADO
@@ -22,8 +21,8 @@ const initials = (
   words.length > 1 ? `${words[0][0]}${words[words.length - 1][0]}` : name.slice(0, 2)
 ).toUpperCase();
 
-/** Número do CRECI. Vazio enquanto não for informado pelo corretor. */
-const creci = (process.env.NEXT_PUBLIC_BROKER_CRECI || "").trim();
+/** Número oficial do CRECI. */
+const creci = "CRECI-PE 17458";
 
 export const site = {
   name,
@@ -33,7 +32,7 @@ export const site = {
   headline: "Médio e alto padrão · Recife e litoral sul",
   creci,
   /** Texto exibido nos pontos em que o registro profissional é obrigatório/visível. */
-  creciLabel: creci || "CRECI-PE em atualização",
+  creciLabel: creci,
   whatsapp: (process.env.NEXT_PUBLIC_WHATSAPP || "558199714699").replace(/\D/g, ""),
   /** Catálogo de imóveis disponíveis no WhatsApp Business (Linktree). */
   whatsappCatalog: "https://wa.me/c/558199714699",
@@ -58,8 +57,8 @@ export const site = {
   ],
 } as const;
 
-/** " — CRECI-PE 12345-F" quando houver registro informado; vazio caso contrário. */
-export const creciSuffix = (sep = " — ") => (site.creci ? `${sep}${site.creci}` : "");
+/** Sufixo opcional usado em descrições e contatos do site. */
+export const creciSuffix = (sep = " — ") => `${sep}${site.creci}`;
 
 export const navLinks = [
   { href: "/imoveis", label: "Imóveis" },

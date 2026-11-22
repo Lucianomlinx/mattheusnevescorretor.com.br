@@ -18,6 +18,13 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 30,
     qualities: [75, 95],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "midia.mattheusnevescorretor.com.br",
+        pathname: "/**",
+      },
+    ],
   },
   async headers() {
     return [

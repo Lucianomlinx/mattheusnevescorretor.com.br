@@ -11,11 +11,11 @@ import { ImageManager } from "./ImageManager";
 const initial: FormState = { error: "" };
 
 const input =
-  "w-full rounded-xl border border-navy-900/15 bg-white px-4 py-3 text-[15px] outline-none transition-colors focus:border-gold-500";
+  "min-w-0 w-full rounded-xl border border-navy-900/15 bg-white px-4 py-3 text-[15px] outline-none transition-colors focus:border-gold-500";
 
 function Field({ label, hint, children, className = "" }: { label: string; hint?: string; children: ReactNode; className?: string }) {
   return (
-    <label className={`block ${className}`}>
+    <label className={`block min-w-0 ${className}`}>
       <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-navy-600">{label}</span>
       {children}
       {hint && <span className="mt-1 block text-xs text-navy-400">{hint}</span>}
@@ -34,7 +34,7 @@ function Check({ name, label, defaultChecked }: { name: string; label: string; d
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <fieldset className="rounded-3xl bg-white p-6 ring-1 ring-navy-900/6 sm:p-8">
+    <fieldset className="min-w-0 rounded-3xl bg-white p-4 ring-1 ring-navy-900/6 sm:p-8">
       <legend className="-ml-1 px-1 font-serif text-xl">{title}</legend>
       <div className="mt-4">{children}</div>
     </fieldset>
@@ -50,11 +50,11 @@ export function PropertyForm({ property }: { property?: Property }) {
   const n = (v: number | null | undefined) => (v === null || v === undefined ? "" : String(v));
 
   return (
-    <form action={action} className="space-y-6">
+    <form action={action} className="min-w-0 space-y-6">
       {p && <input type="hidden" name="id" value={p.id} />}
 
       <Section title="Informações principais">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Título do imóvel" className="sm:col-span-2">
             <input name="title" defaultValue={p?.title} required className={input} placeholder="Ex.: Apartamento de 3 suítes com varanda gourmet" />
           </Field>
@@ -94,7 +94,7 @@ export function PropertyForm({ property }: { property?: Property }) {
       </Section>
 
       <Section title="Localização">
-        <div className="grid gap-4 sm:grid-cols-[1.4fr_1.4fr_0.6fr]">
+        <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-[1.4fr_1.4fr_0.6fr]">
           <Field label="Bairro">
             <input name="neighborhood" defaultValue={p?.neighborhood} required className={input} />
           </Field>
@@ -108,7 +108,7 @@ export function PropertyForm({ property }: { property?: Property }) {
       </Section>
 
       <Section title="Características">
-        <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           <Field label="Área (m²)">
             <input name="area" defaultValue={n(p?.area)} required inputMode="numeric" className={input} />
           </Field>
@@ -170,7 +170,7 @@ export function PropertyForm({ property }: { property?: Property }) {
         <input type="hidden" name="highlights" value={JSON.stringify(highlights)} />
         <div className="space-y-3">
           {highlights.map((item, index) => (
-            <div key={index} className="grid gap-3 rounded-2xl border border-navy-900/10 p-4 sm:grid-cols-[1fr_1.5fr_auto]">
+            <div key={index} className="grid min-w-0 grid-cols-1 gap-3 rounded-2xl border border-navy-900/10 p-4 sm:grid-cols-[1fr_1.5fr_auto]">
               <input
                 value={item.title}
                 onChange={(e) => setHighlights((prev) => prev.map((h, i) => i === index ? { ...h, title: e.target.value } : h))}
@@ -222,7 +222,7 @@ export function PropertyForm({ property }: { property?: Property }) {
       </Section>
 
       <Section title="Publicação">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Código de referência" hint="Deixe em branco para gerar automaticamente.">
             <input name="code" defaultValue={p?.code} className={input} placeholder="Ex.: AP-0102" />
           </Field>

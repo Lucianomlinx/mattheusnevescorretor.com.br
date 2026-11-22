@@ -126,16 +126,19 @@ export function Footer() {
             Informações legais
           </h3>
           <p className="mt-5 text-xs leading-relaxed">
-            Corretor de imóveis inscrito no CRECI-PE. Valores, metragens e condições comerciais
+            Corretor de imóveis inscrito no CRECI-PE 17458. Valores, metragens e condições comerciais
             podem sofrer alterações sem aviso prévio e dependem de confirmação de disponibilidade.
           </p>
         </div>
       </div>
 
       <div className="border-t border-white/10">
-        <div className="container-x flex flex-col gap-2 py-6 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
+        <div className="container-x flex flex-col gap-2 pb-8 pt-6 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between sm:pb-6">
           <p>
             © {year} {site.name} — {site.creciLabel}. Todos os direitos reservados.
+          </p>
+          <p>
+            Desenvolvido por <span className="font-medium text-white/75">TL &amp; Mlinx</span>
           </p>
         </div>
       </div>

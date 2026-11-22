@@ -7,8 +7,7 @@ nome, WhatsApp comercial (+55 81 9971-4699), catálogo do WhatsApp, Instagram, T
 Linktree, foto profissional e regiões de atuação (Boa Viagem, Piedade, Candeias, Paiva, Muro Alto e Carneiros).
 Atua há 6 anos com médio e alto padrão; o texto do "Sobre" é o fornecido pelo próprio corretor.
 
-**Pendentes:** número do CRECI-PE (o site exibe "CRECI-PE em atualização") e e-mail
-(oculto enquanto não informado). Os **imóveis** ainda são demonstrativos, marcados como
+**Pendentes:** e-mail profissional (oculto enquanto não informado). Os **imóveis** ainda são demonstrativos, marcados como
 "Exemplo" — substitua-os pelo portfólio real no painel `/admin`.
 
 ## Atualizar informações
@@ -18,7 +17,6 @@ Defina no `.env` (ou edite os padrões em `src/config/site.ts`):
 | Variável | Exemplo |
 | --- | --- |
 | `NEXT_PUBLIC_BROKER_NAME` | `Mattheus Neves` |
-| `NEXT_PUBLIC_BROKER_CRECI` | `CRECI-PE 12345-F` |
 | `NEXT_PUBLIC_WHATSAPP` | `558199714699` (somente números, com DDI) |
 | `NEXT_PUBLIC_INSTAGRAM` | `mattheusnevescorretor` |
 | `NEXT_PUBLIC_EMAIL` | `contato@seudominio.com.br` |

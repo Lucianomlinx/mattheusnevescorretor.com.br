@@ -2,47 +2,7 @@
 
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, ImagePlus, Loader2, Trash2 } from "lucide-react";
-
-async function compressImage(file: File): Promise<File> {
-  if (!file.type.startsWith("image/")) return file;
-
-  const bitmapUrl = URL.createObjectURL(file);
-  try {
-    const image = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = () => reject(new Error("Não foi possível abrir a imagem."));
-      img.src = bitmapUrl;
-    });
-
-    const targetWidth = Math.min(image.naturalWidth, 1600);
-    if (targetWidth < 1) return file;
-    const scale = targetWidth / image.naturalWidth;
-    const targetHeight = Math.round(image.naturalHeight * scale);
-
-    const canvas = document.createElement("canvas");
-    canvas.width = targetWidth;
-    canvas.height = targetHeight;
-    const context = canvas.getContext("2d");
-    if (!context) return file;
-    context.drawImage(image, 0, 0, targetWidth, targetHeight);
-
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, "image/webp", 0.82),
-    );
-    if (!blob) return file;
-
-    const baseName = file.name.replace(/\.[^.]+$/, "") || "imagem";
-    return new File([blob], `${baseName}.webp`, {
-      type: "image/webp",
-      lastModified: file.lastModified,
-    });
-  } catch {
-    return file;
-  } finally {
-    URL.revokeObjectURL(bitmapUrl);
-  }
-}
+import { compressImage } from "@/lib/compress-image";
 
 export function ImageManager({ initial }: { initial: string[] }) {
   const [images, setImages] = useState<string[]>(initial);
@@ -59,10 +19,16 @@ export function ImageManager({ initial }: { initial: string[] }) {
       const body = new FormData();
       body.append("file", compressed);
       try {
-        const res = await fetch("/api/admin/upload", { method: "POST", body });
-        const json = (await res.json()) as { ok: boolean; url?: string; error?: string };
-        if (!res.ok || !json.ok || !json.url) throw new Error(json.error ?? "Falha no envio.");
+        setError("");
+        const res = await fetch("/api/upload", { method: "POST", body });
+        const contentType = res.headers.get("content-type") ?? "";
+        if (!contentType.includes("application/json")) {
+          throw new Error("Não foi possível enviar a foto. Atualize a página e tente novamente.");
+        }
+        const json = (await res.json()) as { url?: string; ok?: boolean; error?: string };
+        if (!res.ok || (!json.url && !json.ok)) throw new Error(json.error ?? "Falha no envio.");
         const uploaded = json.url;
+        if (!uploaded) throw new Error("O servidor não retornou o endereço da foto.");
         setImages((prev) => [...prev, uploaded]);
       } catch (e) {
         setError(e instanceof Error ? e.message : "Falha no envio da imagem.");
@@ -135,13 +101,13 @@ export function ImageManager({ initial }: { initial: string[] }) {
         </ul>
       )}
 
-      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="mt-4 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
         <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-navy-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy-800">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
-          {busy ? "Enviando..." : "Enviar fotos"}
+          {busy ? "Otimizando e enviando fotos..." : "Enviar fotos"}
           <input
             type="file"
-            accept="image/jpeg,image/png,image/webp,image/avif"
+            accept="image/*,.heic,.heif"
             multiple
             className="sr-only"
             onChange={(e) => {
@@ -150,7 +116,7 @@ export function ImageManager({ initial }: { initial: string[] }) {
             }}
           />
         </label>
-        <div className="flex flex-1 gap-2">
+        <div className="flex min-w-0 flex-col gap-2 sm:flex-1 sm:flex-row">
           <input
             value={url}
             onChange={(e) => setUrl(e.target.value)}
@@ -163,12 +129,12 @@ export function ImageManager({ initial }: { initial: string[] }) {
             placeholder="ou cole o endereço (URL) de uma foto"
             className="min-w-0 flex-1 rounded-xl border border-navy-900/15 bg-white px-4 py-2.5 text-sm outline-none focus:border-gold-500"
           />
-          <button type="button" onClick={addUrl} className="rounded-xl border border-navy-900/20 px-4 py-2.5 text-sm font-semibold hover:bg-white">
+          <button type="button" onClick={addUrl} className="w-full shrink-0 rounded-xl border border-navy-900/20 px-4 py-2.5 text-sm font-semibold hover:bg-white sm:w-auto">
             Adicionar
           </button>
         </div>
       </div>
-      <p className="mt-2 text-xs text-navy-400">A primeira foto é a capa. JPG, PNG, WebP ou AVIF até 8 MB.</p>
+      <p className="mt-2 text-xs text-navy-400">A primeira foto é a capa. Aceita fotos direto do celular: JPG, PNG, WebP, AVIF e HEIC do iPhone. Até 8 MB por foto.</p>
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
     </div>
   );

@@ -18,14 +18,14 @@ export function TestimonialForm({ testimonial }: { testimonial?: Testimonial }) 
   return (
     <form
       action={action}
-      className="grid gap-4 rounded-3xl bg-white p-6 ring-1 ring-navy-900/6 sm:grid-cols-2 sm:p-8"
+      className="grid min-w-0 grid-cols-1 gap-4 rounded-3xl bg-white p-4 ring-1 ring-navy-900/6 sm:grid-cols-2 sm:p-8"
     >
       <h2 className="font-serif text-xl sm:col-span-2">
         {editing ? "Editar depoimento" : "Adicionar depoimento"}
       </h2>
       {editing && <input type="hidden" name="id" value={testimonial.id} />}
 
-      <label className="grid gap-1.5 text-sm font-medium text-navy-700">
+      <label className="grid min-w-0 gap-1.5 text-sm font-medium text-navy-700">
         Nome do cliente
         <input
           name="name"
@@ -36,7 +36,7 @@ export function TestimonialForm({ testimonial }: { testimonial?: Testimonial }) 
           className={input}
         />
       </label>
-      <label className="grid gap-1.5 text-sm font-medium text-navy-700">
+      <label className="grid min-w-0 gap-1.5 text-sm font-medium text-navy-700">
         Contexto (opcional)
         <input
           name="role"
@@ -46,7 +46,7 @@ export function TestimonialForm({ testimonial }: { testimonial?: Testimonial }) 
           className={input}
         />
       </label>
-      <label className="grid gap-1.5 text-sm font-medium text-navy-700 sm:col-span-2">
+      <label className="grid min-w-0 gap-1.5 text-sm font-medium text-navy-700 sm:col-span-2">
         Depoimento
         <textarea
           name="quote"
@@ -59,7 +59,7 @@ export function TestimonialForm({ testimonial }: { testimonial?: Testimonial }) 
           className={input}
         />
       </label>
-      <label className="grid gap-1.5 text-sm font-medium text-navy-700">
+      <label className="grid min-w-0 gap-1.5 text-sm font-medium text-navy-700">
         Nota
         <select name="rating" defaultValue={testimonial?.rating ?? 5} className={input}>
           {[5, 4, 3, 2, 1].map((n) => (

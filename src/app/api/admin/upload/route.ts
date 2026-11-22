@@ -1,4 +1,3 @@
-import sharp from "sharp";
 import { db } from "@/db";
 import { media } from "@/db/schema";
 import { isAdmin } from "@/lib/admin-auth";
@@ -31,24 +30,8 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, error: "A imagem excede 8 MB." }, { status: 413 });
   }
 
-  // As imagens ficam no banco: reduz para no máx. 2000px em WebP para mantê-lo leve.
+  // A otimização e conversão são feitas no painel antes do envio.
   const original = Buffer.from(await file.arrayBuffer());
-  let data = original;
-  let mime = file.type;
-  try {
-    const optimized = await sharp(original)
-      .rotate()
-      .resize({ width: 2000, height: 2000, fit: "inside", withoutEnlargement: true })
-      .webp({ quality: 82 })
-      .toBuffer();
-    if (optimized.length < original.length) {
-      data = optimized;
-      mime = "image/webp";
-    }
-  } catch (error) {
-    console.error("[upload] não foi possível otimizar a imagem, salvando o original:", error);
-  }
-
-  const [row] = await db.insert(media).values({ mime, data }).returning({ id: media.id });
+  const [row] = await db.insert(media).values({ mime: file.type, data: original }).returning({ id: media.id });
   return Response.json({ ok: true, url: `/api/media/${row.id}` });
 }
