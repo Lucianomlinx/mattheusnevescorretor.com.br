@@ -26,7 +26,8 @@ const clean = (value: unknown, max: number): string =>
     : "";
 
 export async function POST(request: Request) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  // cf-connecting-ip é definido pela Cloudflare; x-forwarded-for pode ser forjado pelo cliente.
+  const ip = request.headers.get("cf-connecting-ip") || "local";
   if (rateLimited(ip)) {
     return Response.json(
       { ok: false, error: "Muitas tentativas. Aguarde um instante e tente novamente." },

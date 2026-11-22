@@ -42,7 +42,8 @@ const attempts = new Map<string, number[]>();
 
 export async function loginAction(_: FormState, formData: FormData): Promise<FormState> {
   const h = await headers();
-  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  // cf-connecting-ip é definido pela Cloudflare; x-forwarded-for pode ser forjado pelo cliente.
+  const ip = h.get("cf-connecting-ip") || "local";
   const now = Date.now();
   const recent = (attempts.get(ip) ?? []).filter((t) => now - t < 60_000);
   recent.push(now);
