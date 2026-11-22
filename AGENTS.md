@@ -26,7 +26,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ### 4. Imagens
 - Fotos de imóveis e retratos com proporção controlada (`aspect-*` ou `h-[clamp(...)]` com limite máximo) e `object-cover`/`object-contain` + `object-position` adequados; nada gigante ou cortado de forma brusca na primeira dobra.
-- Mantenha `unoptimized` onde já existe em fotos críticas (`/images/inicio.png`, `/fotos/sobre.webp`).
+- Mantenha `unoptimized` onde já existe em fotos críticas (`/images/inicio.webp`, `/fotos/sobre.webp`).
+- As imagens de `public/` já estão comprimidas no limite do visualmente idêntico (PSNR ≥ 35,5 dB) e dimensionadas para o maior display real × DPR. Não as re-exporte a partir de originais sem recomprimir, e não aumente as dimensões sem necessidade: o deploy Cloudflare serve `public/` sem otimização enquanto não existir o binding `images` no `wrangler.jsonc`.
 
 ### 5. Preservação e validação
 - Ajustes mobile não podem alterar o desktop: mudanças só sem prefixo quando o `lg:` já sobrescreve, ou com `max-lg:`.

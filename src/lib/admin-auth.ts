@@ -1,7 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies, headers } from "next/headers";
 
-export const SESSION_COOKIE = "admin_session";
+const SESSION_COOKIE = "admin_session";
 const TTL_MS = 12 * 60 * 60 * 1000;
 
 const secret = () => process.env.ADMIN_PASSWORD ?? "";
@@ -18,7 +18,7 @@ export function passwordMatches(input: string): boolean {
   return timingSafeEqual(a, b);
 }
 
-export function tokenValid(token?: string | null): boolean {
+function tokenValid(token?: string | null): boolean {
   if (!token || !adminEnabled()) return false;
   const [exp, sig] = token.split(".");
   if (!exp || !sig || Number(exp) < Date.now()) return false;
@@ -39,7 +39,8 @@ export async function startSession(): Promise<void> {
   jar.set(SESSION_COOKIE, `${exp}.${sign(exp)}`, {
     httpOnly: true,
     sameSite: "lax",
-    secure: h.get("x-forwarded-proto") === "https",
+    // Em produção o cookie nunca sai sem Secure, mesmo que o proxy omita o cabeçalho.
+    secure: process.env.NODE_ENV === "production" || h.get("x-forwarded-proto") === "https",
     path: "/",
     maxAge: TTL_MS / 1000,
   });

@@ -56,7 +56,7 @@ export function Hero({ locations }: { locations: string[] }) {
               <div className="relative z-0 col-start-1 row-start-1 -mr-5 h-[clamp(285px,44svh,380px)] w-[58%] justify-self-end overflow-hidden sm:-mr-8 lg:absolute lg:top-[46%] lg:right-0 lg:mr-0 lg:h-[min(62vh,600px)] lg:w-auto lg:aspect-[9/16] lg:-translate-y-1/2 lg:overflow-visible">
                 <div className="relative h-full w-full [mask-image:linear-gradient(to_bottom,#000_82%,transparent_100%)]">
                   <Image
-                    src="/images/inicio.png"
+                    src="/images/inicio.webp"
                     alt="Mattheus Neves, corretor de imóveis"
                     fill
                     sizes="(min-width: 1024px) 360px, 58vw"

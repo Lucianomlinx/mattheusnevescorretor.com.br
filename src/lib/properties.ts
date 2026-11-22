@@ -33,7 +33,7 @@ const norm = (s: string) =>
     .toLowerCase()
     .trim();
 
-export function filterProperties(list: Property[], f: PropertyFilters): Property[] {
+function filterProperties(list: Property[], f: PropertyFilters): Property[] {
   const q = f.local ? norm(f.local) : "";
   const { min, max } = parsePriceBand(f.preco);
   const beds = f.quartos ? Number(f.quartos) : 0;

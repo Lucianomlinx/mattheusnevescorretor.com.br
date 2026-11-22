@@ -17,13 +17,15 @@ export function PropertyCard({ property: p, priority = false }: { property: Prop
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-[0_2px_4px_rgba(13,28,56,0.04),0_24px_50px_-28px_rgba(13,28,56,0.35)] ring-1 ring-navy-900/5 transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_2px_4px_rgba(13,28,56,0.04),0_40px_70px_-30px_rgba(13,28,56,0.45)]">
       <div className="relative aspect-[4/3] overflow-hidden bg-navy-100">
-        <PropertyImage
-          src={p.images[0] ?? "/images/hero-villa.jpg"}
-          alt={`${p.title} em ${p.neighborhood}, ${p.city}`}
-          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-          priority={priority}
-          className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-105"
-        />
+        {p.images[0] && (
+          <PropertyImage
+            src={p.images[0]}
+            alt={`${p.title} em ${p.neighborhood}, ${p.city}`}
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            priority={priority}
+            className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-105"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-navy-950/55 via-transparent to-navy-950/10" />
         <div className="absolute top-4 left-4 flex flex-wrap gap-2">
           <span

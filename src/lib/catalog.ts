@@ -113,8 +113,6 @@ export const categories = [
   },
 ] as const;
 
-export type CategorySlug = (typeof categories)[number]["slug"];
-
 export function getCategory(slug?: string) {
   return categories.find((c) => c.slug === slug);
 }
