@@ -80,8 +80,10 @@ export async function saveProperty(_: FormState, formData: FormData): Promise<Fo
   const price = int(formData, "price");
   const area = int(formData, "area");
   const summary = str(formData, "summary");
-  const description = str(formData, "description");
+  // Preserva quebras de linha e parágrafos; só normaliza CRLF/CR para LF.
+  const description = str(formData, "description").replace(/\r\n?/g, "\n");
   const videoUrl = str(formData, "videoUrl") || null;
+  const exactAddress = str(formData, "exactAddress").slice(0, 500) || null;
 
   if (title.length < 3) return { error: "Informe o título do imóvel." };
   if (!propertyTypes.some((t) => t.value === type)) return { error: "Selecione o tipo do imóvel." };
@@ -161,6 +163,7 @@ export async function saveProperty(_: FormState, formData: FormData): Promise<Fo
     priceFrom: formData.get("priceFrom") === "on",
     condoFee: int(formData, "condoFee"),
     iptu: int(formData, "iptu"),
+    exactAddress,
     neighborhood,
     city,
     state,

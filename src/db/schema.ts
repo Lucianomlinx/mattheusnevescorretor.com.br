@@ -36,6 +36,8 @@ export const properties = pgTable("properties", {
   priceFrom: boolean("price_from").notNull().default(false),
   condoFee: integer("condo_fee"),
   iptu: integer("iptu"),
+  /** Endereço completo, coordenadas ("lat, lng") ou link do Google Maps. Opcional. */
+  exactAddress: text("exact_address"),
   neighborhood: text("neighborhood").notNull(),
   city: text("city").notNull(),
   state: text("state").notNull().default("SP"),

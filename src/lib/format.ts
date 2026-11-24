@@ -44,3 +44,63 @@ export function slugify(input: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);
 }
+
+export type MapLocation = {
+  /** Valor para o parâmetro `q` do Google Maps (já sem codificação). */
+  query: string;
+  /** Texto legível para exibir; null quando o valor é só coordenadas/link. */
+  label: string | null;
+};
+
+const COORDS = /(-?\d{1,3}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)/;
+
+function validCoords(lat: string, lng: string): string | null {
+  const a = parseFloat(lat);
+  const b = parseFloat(lng);
+  return Math.abs(a) <= 90 && Math.abs(b) <= 180 ? `${a},${b}` : null;
+}
+
+/**
+ * Interpreta o campo "localização exata": endereço em texto, par `lat, lng`
+ * ou link do Google Maps (extrai `@lat,lng`, `!3dLAT!4dLNG`, `q=`/`query=` ou `/place/Nome`).
+ * Retorna null quando não há como montar um mapa exato (ex.: link curto).
+ */
+export function parseMapLocation(raw: string | null | undefined): MapLocation | null {
+  const value = (raw ?? "").trim();
+  if (!value) return null;
+
+  if (/^https?:\/\//i.test(value)) {
+    let url: URL;
+    try {
+      url = new URL(value);
+    } catch {
+      return null;
+    }
+    const at = value.match(/@(-?\d{1,3}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)/);
+    const bang = value.match(/!3d(-?\d{1,3}(?:\.\d+)?)!4d(-?\d{1,3}(?:\.\d+)?)/);
+    const hit = bang ?? at;
+    const fromCoords = hit ? validCoords(hit[1], hit[2]) : null;
+    if (fromCoords) return { query: fromCoords, label: null };
+
+    const q = url.searchParams.get("q") ?? url.searchParams.get("query");
+    if (q) {
+      const c = q.match(COORDS);
+      const coords = c && /^\s*-?[\d.]+\s*,\s*-?[\d.]+\s*$/.test(q) ? validCoords(c[1], c[2]) : null;
+      return coords ? { query: coords, label: null } : { query: q, label: q };
+    }
+    const place = url.pathname.match(/\/maps\/place\/([^/]+)/);
+    if (place) {
+      const name = decodeURIComponent(place[1].replace(/\+/g, " "));
+      return { query: name, label: name };
+    }
+    return null;
+  }
+
+  if (/^\s*-?\d{1,3}(?:\.\d+)?\s*,\s*-?\d{1,3}(?:\.\d+)?\s*$/.test(value)) {
+    const c = value.match(COORDS)!;
+    const coords = validCoords(c[1], c[2]);
+    if (coords) return { query: coords, label: null };
+  }
+
+  return { query: value, label: value };
+}

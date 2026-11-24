@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Bath, BedDouble, Car, Check, ChevronRight, Maximize2, MapPin, Ruler, Share2, ShowerHead } from "lucide-react";
 import { creciSuffix, site } from "@/config/site";
-import { formatBRL } from "@/lib/format";
+import { formatBRL, parseMapLocation } from "@/lib/format";
 import { purposeBadge, typeLabel } from "@/lib/catalog";
 import { getPropertyBySlug, getSimilarProperties } from "@/lib/properties";
 import { propertyMessage, propertyUrl, waLink } from "@/lib/whatsapp";
@@ -23,26 +23,48 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const p = await getPropertyBySlug(slug);
   if (!p) return { title: "Imóvel não encontrado" };
   const title = `${p.title} em ${p.neighborhood}, ${p.city}`;
+  const summary = p.summary.trim().replace(/\s+/g, " ").slice(0, 120);
+  const description = [
+    summary,
+    p.bedrooms > 0 ? `${p.bedrooms} ${p.bedrooms === 1 ? "quarto" : "quartos"}` : null,
+    `${p.area} m²`,
+    `${p.neighborhood}, ${p.city}`,
+    `${p.priceFrom ? "A partir de " : ""}${formatBRL(p.price)}${p.purpose === "aluguel" ? "/mês" : ""}`,
+  ]
+    .filter(Boolean)
+    .join(" · ")
+    .slice(0, 240);
+  const image = new URL(p.images.find(Boolean) || "/og/mattheus-neves-og.jpg", site.url);
+  if (image.protocol === "http:") image.protocol = "https:";
+  if (image.protocol !== "https:") {
+    throw new Error(`URL de imagem OpenGraph deve usar HTTPS: ${image.href}`);
+  }
+  const imageMetadata = {
+    url: image.href,
+    width: 1200,
+    height: 630,
+    alt: p.title,
+  };
   return {
     title,
-    description: p.summary,
+    description,
     alternates: { canonical: `/imoveis/${p.slug}` },
     // Imóveis demonstrativos não devem ser indexados como anúncios reais.
     robots: p.isDemo ? { index: false, follow: true } : undefined,
     openGraph: {
       title,
-      description: p.summary,
+      description,
       type: "website",
       locale: "pt_BR",
       siteName: site.name,
-      url: `/imoveis/${p.slug}`,
-      images: p.images[0] ? [{ url: p.images[0], alt: p.title }] : undefined,
+      url: propertyUrl(p.slug),
+      images: [imageMetadata],
     },
     twitter: {
       card: "summary_large_image",
       title,
-      description: p.summary,
-      images: p.images[0] ? [p.images[0]] : undefined,
+      description,
+      images: [image.href],
     },
   };
 }
@@ -67,8 +89,15 @@ export default async function PropertyPage({ params }: { params: Params }) {
     p.parking > 0 ? { id: "parking", icon: Car, value: String(p.parking), label: p.parking === 1 ? "Vaga" : "Vagas" } : null,
   ].filter(Boolean) as { id: string; icon: typeof Car; value: string; label: string }[];
 
-  const paragraphs = p.description.split(/\n{2,}/).filter(Boolean);
-  const mapQuery = encodeURIComponent(`${p.neighborhood}, ${p.city} - ${p.state}, Brasil`);
+  const paragraphs = p.description
+    .replace(/\r\n?/g, "\n")
+    .split(/\n[^\S\n]*\n+/)
+    .map((t) => t.trim())
+    .filter(Boolean);
+  const exactLocation = parseMapLocation(p.exactAddress);
+  const areaLabel = `${p.neighborhood}, ${p.city} - ${p.state}`;
+  const mapQuery = encodeURIComponent(exactLocation ? exactLocation.query : `${areaLabel}, Brasil`);
+  const mapZoom = exactLocation ? 17 : 14;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -260,7 +289,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
             />
             <div className="mt-7 max-w-3xl space-y-5 text-[17px] leading-relaxed text-navy-600">
               {paragraphs.map((t, i) => (
-                <p key={i}>{t}</p>
+                <p key={i} className="whitespace-pre-line [overflow-wrap:anywhere]">{t}</p>
               ))}
             </div>
           </Reveal>
@@ -320,12 +349,14 @@ export default async function PropertyPage({ params }: { params: Params }) {
           <Reveal className="mt-14">
             <h2 className="text-2xl text-navy-900 sm:text-3xl">Localização</h2>
             <p className="mt-3 text-navy-600">
-              {p.neighborhood}, {p.city} - {p.state}. O endereço completo é informado no agendamento da visita.
+              {exactLocation
+                ? `${exactLocation.label ?? areaLabel}${exactLocation.label ? "" : "."}`
+                : `${areaLabel}. O endereço completo é informado no agendamento da visita.`}
             </p>
             <div className="mt-6 overflow-hidden rounded-3xl ring-1 ring-navy-900/8">
               <iframe
                 title={`Mapa de ${p.neighborhood}, ${p.city}`}
-                src={`https://maps.google.com/maps?q=${mapQuery}&z=14&output=embed`}
+                src={`https://maps.google.com/maps?q=${mapQuery}&z=${mapZoom}&output=embed`}
                 className="h-[320px] w-full border-0"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"

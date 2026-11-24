@@ -104,6 +104,19 @@ export function PropertyForm({ property }: { property?: Property }) {
           <Field label="UF">
             <input name="state" defaultValue={p?.state ?? "PE"} maxLength={2} required className={`${input} uppercase`} />
           </Field>
+          <Field
+            label="Endereço completo / Localização exata no mapa"
+            hint="Opcional. Se preencher, o pino do mapa marcará o local exato. Se deixar em branco, o mapa exibirá apenas o bairro."
+            className="sm:col-span-3"
+          >
+            <input
+              name="exactAddress"
+              defaultValue={p?.exactAddress ?? ""}
+              maxLength={500}
+              className={input}
+              placeholder="Ex.: Av. Bernardo Vieira de Melo, 2500 - Candeias, Jaboatão dos Guararapes - PE  ou  -8.1982, -34.9185"
+            />
+          </Field>
         </div>
       </Section>
 
