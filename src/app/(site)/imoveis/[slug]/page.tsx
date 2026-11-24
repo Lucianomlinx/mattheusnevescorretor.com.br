@@ -34,16 +34,22 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     .filter(Boolean)
     .join(" · ")
     .slice(0, 240);
-  const image = new URL(p.images.find(Boolean) || "/og/mattheus-neves-og.jpg", site.url);
-  if (image.protocol === "http:") image.protocol = "https:";
-  if (image.protocol !== "https:") {
-    throw new Error(`URL de imagem OpenGraph deve usar HTTPS: ${image.href}`);
+  const sourceImage = new URL(p.images.find(Boolean) || "/og/mattheus-neves-og.jpg", site.url);
+  if (sourceImage.protocol === "http:") sourceImage.protocol = "https:";
+  if (sourceImage.protocol !== "https:") {
+    throw new Error(`URL de imagem OpenGraph deve usar HTTPS: ${sourceImage.href}`);
+  }
+  const image = new URL("/og/mattheus-neves-og.jpg", site.url);
+  if (sourceImage.hostname === "midia.mattheusnevescorretor.com.br") {
+    image.pathname = "/api/og-image";
+    image.searchParams.set("url", sourceImage.href);
   }
   const imageMetadata = {
     url: image.href,
     width: 1200,
     height: 630,
     alt: p.title,
+    type: "image/jpeg",
   };
   return {
     title,
